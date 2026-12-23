@@ -75,7 +75,7 @@ class SupportTicket extends Model
             'body' => trim($body),
         ]);
 
-        if ($this->status !== 'closed') {
+        if ($this->status !== 'in_progress') {
             $this->update(['status' => 'in_progress']);
         }
 

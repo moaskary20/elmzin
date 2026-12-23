@@ -86,8 +86,7 @@ class SupportTicketResource extends Resource
                 ])
                 ->columnSpanFull(),
             Section::make('رد الإدارة')
-                ->description('اكتب ردك هنا ليظهر للعميل في التطبيق.')
-                ->visible(fn (SupportTicket $record): bool => $record->status !== 'closed')
+                ->description('اكتب ردك هنا ليظهر للعميل في التطبيق. الرد على رسالة مغلقة يعيد فتحها.')
                 ->schema([
                     SchemaActions::make([
                         self::makeReplyAction(name: 'replyFromInfolist'),
@@ -147,6 +146,11 @@ class SupportTicketResource extends Resource
                         'status' => 'in_progress',
                         'read_at' => $record->read_at ?? now(),
                     ])),
+                Action::make('reopen')
+                    ->label('إعادة فتح')
+                    ->icon(Heroicon::OutlinedArrowUturnLeft)
+                    ->visible(fn (SupportTicket $record): bool => $record->status === 'closed')
+                    ->action(fn (SupportTicket $record) => $record->update(['status' => 'in_progress'])),
                 Action::make('close')
                     ->label('إغلاق')
                     ->icon(Heroicon::OutlinedCheckCircle)
@@ -172,7 +176,6 @@ class SupportTicketResource extends Resource
             ->label($label)
             ->icon(Heroicon::OutlinedChatBubbleLeftRight)
             ->color('primary')
-            ->visible(fn (SupportTicket $record): bool => $record->status !== 'closed')
             ->schema([
                 Textarea::make('body')
                     ->label('نص الرد')

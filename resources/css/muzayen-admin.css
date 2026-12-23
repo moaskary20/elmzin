@@ -305,11 +305,18 @@ h2 {
 
 /* Keep selects, modals, and dropdowns usable above the custom layout. */
 .fi-dropdown-panel,
-.fi-modal-window,
-.fi-modal-close-overlay,
 .fi-select-list,
 select option {
     z-index: 120 !important;
+}
+
+.fi-modal-close-overlay {
+    z-index: 200 !important;
+}
+
+.fi-modal-window-ctn,
+.fi-modal-window {
+    z-index: 210 !important;
 }
 
 .fi-main-ctn,

@@ -179,4 +179,41 @@ class AdminUserRoleEditTest extends TestCase
 
         $this->assertSame(1, SupportTicketReply::query()->where('support_ticket_id', $ticket->id)->count());
     }
+
+    public function test_admin_can_reply_to_closed_support_ticket_and_reopen_it(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin3@test.local',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => UserRole::Customer,
+        ]);
+
+        $ticket = SupportTicket::query()->create([
+            'user_id' => $customer->id,
+            'topic_label' => 'اختبار مغلق',
+            'related_label' => '—',
+            'message' => 'رسالة مغلقة',
+            'status' => 'closed',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ViewSupportTicket::class, ['record' => $ticket->getRouteKey()])
+            ->callAction('replyFromHeader', data: [
+                'body' => 'رد بعد الإغلاق',
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseHas('support_ticket_replies', [
+            'support_ticket_id' => $ticket->id,
+            'body' => 'رد بعد الإغلاق',
+            'is_staff' => true,
+        ]);
+
+        $this->assertSame('in_progress', $ticket->fresh()->status);
+    }
 }
