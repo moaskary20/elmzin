@@ -17,7 +17,6 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -66,22 +65,18 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('نوع الحساب')
-                ->description('اختر أحد الخيارات الأربعة. للمدير فعّل «الحساب نشط» في الأسفل ثم احفظ.')
+            Section::make('بيانات المستخدم')
+                ->description('لحساب مدير: اختر «مدير» من قائمة نوع الحساب، فعّل «الحساب نشط»، ثم أنشئ.')
                 ->schema([
-                    Radio::make('role')
+                    Select::make('role')
                         ->label('نوع الحساب')
                         ->options(static::roleOptions())
                         ->default(UserRole::Customer->value)
+                        ->native(true)
                         ->required()
-                        ->inline()
                         ->live()
-                        ->columnSpanFull(),
-                ])
-                ->columns(1)
-                ->columnSpanFull(),
-            Section::make('بيانات المستخدم')
-                ->schema([
+                        ->columnSpanFull()
+                        ->helperText('أو استخدم زر «تحديد نوع الحساب» أعلى الصفحة إن لم تفتح القائمة.'),
                     FileUpload::make('avatar')
                         ->label('الصورة')
                         ->image()

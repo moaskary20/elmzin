@@ -18,6 +18,27 @@ class AdminUserRoleEditTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_create_user_set_role_header_action_fills_form(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin-header@test.local',
+            'phone' => '01088887777',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(CreateUser::class)
+            ->callAction('setRole', data: [
+                'role' => UserRole::Admin->value,
+            ])
+            ->assertHasNoActionErrors()
+            ->assertFormSet([
+                'role' => UserRole::Admin->value,
+            ]);
+    }
+
     public function test_admin_can_create_admin_user_from_filament(): void
     {
         $admin = User::factory()->create([

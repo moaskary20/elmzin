@@ -249,7 +249,7 @@ body,
         var(--mz-panel) !important;
 }
 
-.fi-main.mz-page-in {
+.fi-main.mz-page-in:not(.fi-resource-create-record-page):not(.fi-resource-edit-record-page) {
     animation: mz-rise 0.55s var(--mz-ease) both;
 }
 
@@ -360,10 +360,36 @@ input[type='radio'] {
     border-color: var(--mz-gold) !important;
 }
 
-.fi-section,
 .fi-wi-stats-overview-stat,
 .fi-ta-ctn {
     animation: mz-rise 0.6s var(--mz-ease) both;
+}
+
+/* Form pages: no entrance animation (it blocked fields from working on some browsers). */
+.fi-resource-create-record-page .fi-section,
+.fi-resource-edit-record-page .fi-section,
+.fi-resource-create-record-page .fi-main,
+.fi-resource-edit-record-page .fi-main {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.fi-resource-create-record-page .fi-fo-field-wrp,
+.fi-resource-edit-record-page .fi-fo-field-wrp,
+.fi-resource-create-record-page input,
+.fi-resource-edit-record-page input,
+.fi-resource-create-record-page select,
+.fi-resource-edit-record-page select,
+.fi-resource-create-record-page textarea,
+.fi-resource-edit-record-page textarea,
+.fi-resource-create-record-page button,
+.fi-resource-edit-record-page button,
+.fi-resource-create-record-page label,
+.fi-resource-edit-record-page label {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 1;
 }
 
 .fi-wi-stats-overview-stat:nth-child(2) { animation-delay: 0.08s; }
