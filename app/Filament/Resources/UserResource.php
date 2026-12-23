@@ -55,7 +55,7 @@ class UserResource extends Resource
     {
         return $schema->components([
             Section::make('بيانات المستخدم')
-                ->description('حساب عميل أو صالون من التطبيق. الدخول إلى لوحة الإدارة يبقى للمدير فقط.')
+                ->description('اختر نوع الحساب عند الإنشاء. دور المدير يفتح لوحة الإدارة فقط لمن يملك صلاحية الدخول.')
                 ->schema([
                     FileUpload::make('avatar')
                         ->label('الصورة')
@@ -83,9 +83,14 @@ class UserResource extends Resource
                         ->required()
                         ->unique(ignoreRecord: true)
                         ->maxLength(255),
-                    Placeholder::make('account_role')
+                    Select::make('role')
                         ->label('نوع الحساب')
-                        ->content(fn (?User $record): string => $record?->role?->getLabel() ?? 'عميل'),
+                        ->options(collect(UserRole::cases())->mapWithKeys(
+                            fn (UserRole $role): array => [$role->value => $role->getLabel()],
+                        ))
+                        ->default(UserRole::Customer->value)
+                        ->required()
+                        ->native(false),
                     TextInput::make('city')
                         ->label('المدينة')
                         ->maxLength(255),
@@ -189,11 +194,9 @@ class UserResource extends Resource
             ->filters([
                 SelectFilter::make('role')
                     ->label('النوع')
-                    ->options([
-                        UserRole::Customer->value => 'عميل',
-                        UserRole::Salon->value => 'صالون',
-                        UserRole::Seller->value => 'بائع',
-                    ]),
+                    ->options(collect(UserRole::cases())->mapWithKeys(
+                        fn (UserRole $role): array => [$role->value => $role->getLabel()],
+                    )),
                 SelectFilter::make('is_active')
                     ->label('الحالة')
                     ->options([
@@ -213,9 +216,7 @@ class UserResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->whereIn('role', [UserRole::Customer, UserRole::Salon, UserRole::Seller])
-            ->withCount('bookings');
+        return parent::getEloquentQuery()->withCount('bookings');
     }
 
     public static function getRelations(): array

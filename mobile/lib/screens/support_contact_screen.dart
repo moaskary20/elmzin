@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/account_store.dart';
 import '../data/support_contact.dart';
 import '../theme/settings_tone.dart';
+import 'support_tickets_screen.dart';
 
 class SupportContactScreen extends StatefulWidget {
   const SupportContactScreen({super.key});
@@ -19,9 +20,12 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
 
   SupportChoice? _topic;
   SupportChoice? _related;
+  ComplaintBooking? _booking;
   final _topicCustom = TextEditingController();
   final _relatedCustom = TextEditingController();
   final _message = TextEditingController();
+
+  bool get _needsBooking => _topic?.requiresBooking == true;
 
   bool get _english => AccountStore.instance.isEnglish;
 
@@ -67,16 +71,41 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
   Future<void> _submit() async {
     final form = _form;
     final topic = _topic;
-    final related = _related;
-    if (form == null || topic == null || related == null || _sending) return;
+    if (form == null || topic == null || _sending) return;
+    SupportChoice? related;
+    if (_needsBooking) {
+      related = null;
+    } else {
+      if (_related == null) return;
+      related = _related;
+    }
 
     if (topic.isOther && _topicCustom.text.trim().isEmpty) {
       _toast(_t('اكتب تفاصيل الموضوع.', 'Please describe the topic.'));
       return;
     }
-    if (related.isOther && _relatedCustom.text.trim().isEmpty) {
+    if (related != null &&
+        related.isOther &&
+        _relatedCustom.text.trim().isEmpty) {
       _toast(_t('اكتب تفاصيل ما يتعلق به الطلب.', 'Please describe what this relates to.'));
       return;
+    }
+    if (_needsBooking) {
+      if (_booking == null) {
+        _toast(
+          _t(
+            'اختر الحجز أو الخدمة محل الشكوى.',
+            'Choose the booking or service for your complaint.',
+          ),
+        );
+        return;
+      }
+      if (_message.text.trim().isEmpty) {
+        _toast(
+          _t('اكتب تفاصيل الشكوى.', 'Please describe your complaint.'),
+        );
+        return;
+      }
     }
 
     setState(() => _sending = true);
@@ -84,8 +113,11 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
       final message = await SupportContactApi.send(
         topicOptionId: topic.id,
         topicCustom: topic.isOther ? _topicCustom.text.trim() : null,
-        relatedOptionId: related.id,
-        relatedCustom: related.isOther ? _relatedCustom.text.trim() : null,
+        relatedOptionId: related?.id,
+        relatedCustom: related != null && related.isOther
+            ? _relatedCustom.text.trim()
+            : null,
+        bookingId: _booking?.id,
         message: _message.text.trim().isEmpty ? null : _message.text.trim(),
       );
       if (!mounted) return;
@@ -133,7 +165,7 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
       textDirection: _english ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         backgroundColor: tone.background,
-        appBar: AppBar(
+          appBar: AppBar(
           backgroundColor: tone.background,
           foregroundColor: tone.text,
           elevation: 0,
@@ -141,6 +173,23 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
             _t('مراسلة الدعم', 'Contact support'),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
+          actions: [
+            TextButton(
+              key: const Key('support-my-tickets'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SupportTicketsScreen(),
+                ),
+              ),
+              child: Text(
+                _t('طلباتي', 'My requests'),
+                style: TextStyle(
+                  color: tone.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
         body: _loading
             ? Center(child: CircularProgressIndicator(color: tone.accent))
@@ -177,7 +226,10 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
                         label: _form!.topicLabelFor(_english),
                         value: _topic,
                         items: _form!.topics,
-                        onChanged: (value) => setState(() => _topic = value),
+                        onChanged: (value) => setState(() {
+                          _topic = value;
+                          _booking = null;
+                        }),
                       ),
                       if (_topic?.isOther == true) ...[
                         const SizedBox(height: 10),
@@ -187,25 +239,48 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
                           hint: _t('اكتب الموضوع هنا', 'Write the topic here'),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      _dropdown(
-                        tone: tone,
-                        label: _form!.relatedLabelFor(_english),
-                        value: _related,
-                        items: _form!.related,
-                        onChanged: (value) => setState(() => _related = value),
-                      ),
-                      if (_related?.isOther == true) ...[
-                        const SizedBox(height: 10),
-                        _field(
+                      if (_needsBooking) ...[
+                        const SizedBox(height: 16),
+                        if (_form!.complaintBookings.isEmpty)
+                          Text(
+                            _t(
+                              'لا توجد حجوزات لربط الشكوى. احجز خدمة أولاً ثم أعد المحاولة.',
+                              'No bookings to link. Book a service first, then try again.',
+                            ),
+                            style: TextStyle(color: tone.muted, height: 1.4),
+                          )
+                        else
+                          _bookingDropdown(tone),
+                      ] else ...[
+                        const SizedBox(height: 16),
+                        _dropdown(
                           tone: tone,
-                          controller: _relatedCustom,
-                          hint: _t('اكتب التفاصيل هنا', 'Write the details here'),
+                          label: _form!.relatedLabelFor(_english),
+                          value: _related,
+                          items: _form!.related,
+                          onChanged: (value) =>
+                              setState(() => _related = value),
                         ),
+                        if (_related?.isOther == true) ...[
+                          const SizedBox(height: 10),
+                          _field(
+                            tone: tone,
+                            controller: _relatedCustom,
+                            hint: _t(
+                              'اكتب التفاصيل هنا',
+                              'Write the details here',
+                            ),
+                          ),
+                        ],
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        _t('تفاصيل إضافية (اختياري)', 'Additional details (optional)'),
+                        _needsBooking
+                            ? _t('تفاصيل الشكوى', 'Complaint details')
+                            : _t(
+                                'تفاصيل إضافية (اختياري)',
+                                'Additional details (optional)',
+                              ),
                         style: TextStyle(
                           color: tone.text,
                           fontWeight: FontWeight.w700,
@@ -251,6 +326,52 @@ class _SupportContactScreenState extends State<SupportContactScreen> {
                     ],
                   ),
       ),
+    );
+  }
+
+  Widget _bookingDropdown(SettingsTone tone) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _form!.bookingLabelFor(_english),
+          style: TextStyle(
+            color: tone.text,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: tone.panel,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: tone.line),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<ComplaintBooking>(
+              isExpanded: true,
+              value: _booking,
+              hint: Text(
+                _t('اختر الخدمة', 'Choose a service'),
+                style: TextStyle(color: tone.muted),
+              ),
+              dropdownColor: tone.panel,
+              iconEnabledColor: tone.accent,
+              style: TextStyle(color: tone.text, fontSize: 14),
+              items: [
+                for (final item in _form!.complaintBookings)
+                  DropdownMenuItem(
+                    value: item,
+                    child: Text(item.labelFor(_english)),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _booking = value),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

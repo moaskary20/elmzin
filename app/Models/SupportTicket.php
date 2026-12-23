@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupportTicket extends Model
 {
@@ -21,7 +22,10 @@ class SupportTicket extends Model
         'related_option_id',
         'related_label',
         'related_custom',
+        'booking_id',
         'message',
+        'salon_label',
+        'service_label',
         'status',
         'read_at',
     ];
@@ -46,6 +50,16 @@ class SupportTicket extends Model
     public function relatedOption(): BelongsTo
     {
         return $this->belongsTo(SupportOption::class, 'related_option_id');
+    }
+
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function replies(): HasMany
+    {
+        return $this->hasMany(SupportTicketReply::class)->orderBy('id');
     }
 
     public function statusLabel(): string

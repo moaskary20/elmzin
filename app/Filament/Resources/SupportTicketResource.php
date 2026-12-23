@@ -5,9 +5,12 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\SupportTickets\Pages\ListSupportTickets;
 use App\Filament\Resources\SupportTickets\Pages\ViewSupportTicket;
 use App\Models\SupportTicket;
+use App\Models\SupportTicketReply;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -56,10 +59,29 @@ class SupportTicketResource extends Resource
                     TextEntry::make('topic_custom')->label('تفاصيل الموضوع')->placeholder('—'),
                     TextEntry::make('related_label')->label('يتعلق بـ'),
                     TextEntry::make('related_custom')->label('تفاصيل المتعلق')->placeholder('—'),
+                    TextEntry::make('salon_label')->label('الصالون')->placeholder('—'),
+                    TextEntry::make('service_label')->label('الخدمة')->placeholder('—'),
                     TextEntry::make('message')->label('الرسالة')->placeholder('—')->columnSpanFull(),
                     TextEntry::make('created_at')->label('تاريخ الإرسال')->dateTime('Y-m-d H:i'),
                 ])
                 ->columns(2)
+                ->columnSpanFull(),
+            Section::make('المحادثة')
+                ->schema([
+                    RepeatableEntry::make('replies')
+                        ->label('')
+                        ->schema([
+                            TextEntry::make('body')
+                                ->label('الرد')
+                                ->formatStateUsing(fn (?string $state, SupportTicketReply $record): string => ($record->is_staff ? 'الإدارة: ' : 'العميل: ').($state ?? ''))
+                                ->columnSpanFull(),
+                            TextEntry::make('created_at')
+                                ->label('التاريخ')
+                                ->dateTime('Y-m-d H:i'),
+                        ])
+                        ->columns(2)
+                        ->placeholder('لا توجد ردود بعد.'),
+                ])
                 ->columnSpanFull(),
         ]);
     }
@@ -79,6 +101,10 @@ class SupportTicketResource extends Resource
                 TextColumn::make('related_label')
                     ->label('يتعلق بـ')
                     ->description(fn (SupportTicket $record): ?string => $record->related_custom),
+                TextColumn::make('service_label')
+                    ->label('الخدمة')
+                    ->placeholder('—')
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label('الحالة')
                     ->badge()
@@ -120,7 +146,7 @@ class SupportTicketResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('user');
+        return parent::getEloquentQuery()->with(['user', 'replies']);
     }
 
     public static function getPages(): array

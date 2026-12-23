@@ -8,6 +8,7 @@ import 'login_screen.dart';
 import 'loyalty_screen.dart';
 import 'profile_edit_screen.dart';
 import 'support_contact_screen.dart';
+import 'support_tickets_screen.dart';
 import 'wallet_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -44,6 +45,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     _push(const SupportContactScreen());
+  }
+
+  void _supportTickets() {
+    if (!AccountStore.instance.loggedIn) {
+      _login();
+      return;
+    }
+    _push(const SupportTicketsScreen());
   }
 
   void _push(Widget page) {
@@ -234,6 +243,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.mail_outline_rounded,
                   label: english ? 'Contact support' : 'مراسلة الدعم',
                   onTap: _contactSupport,
+                ),
+                _row(
+                  tone: tone,
+                  key: const Key('settings-support-tickets'),
+                  icon: Icons.forum_outlined,
+                  label: english ? 'My support requests' : 'طلبات الدعم',
+                  onTap: _supportTickets,
                 ),
                 _row(
                   tone: tone,

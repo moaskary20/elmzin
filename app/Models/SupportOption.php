@@ -17,6 +17,7 @@ class SupportOption extends Model
         'label',
         'label_en',
         'is_other',
+        'requires_booking',
         'is_active',
         'sort_order',
     ];
@@ -25,6 +26,7 @@ class SupportOption extends Model
     {
         return [
             'is_other' => 'boolean',
+            'requires_booking' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -42,6 +44,7 @@ class SupportOption extends Model
             'label' => $this->label,
             'label_en' => $this->label_en,
             'is_other' => (bool) $this->is_other,
+            'requires_booking' => (bool) $this->requires_booking,
         ];
     }
 }

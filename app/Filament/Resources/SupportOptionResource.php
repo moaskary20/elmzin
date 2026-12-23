@@ -65,6 +65,11 @@ class SupportOptionResource extends Resource
                     Toggle::make('is_other')
                         ->label('خيار «أخرى» (يفتح مربع كتابة)')
                         ->default(false),
+                    Toggle::make('requires_booking')
+                        ->label('يتطلب اختيار حجز/خدمة (شكوى)')
+                        ->helperText('عند التفعيل يظهر للعميل قائمة حجوزاته لاختيار الخدمة محل الشكوى.')
+                        ->default(false)
+                        ->visible(fn (?SupportOption $record): bool => ($record?->field ?? 'topic') === 'topic'),
                     Toggle::make('is_active')
                         ->label('ظاهر في التطبيق')
                         ->default(true),
