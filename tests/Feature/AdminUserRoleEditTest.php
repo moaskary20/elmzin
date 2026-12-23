@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Filament\Resources\SupportTickets\Pages\ViewSupportTicket;
+use App\Filament\Resources\Users\Pages\EditUser;
+use App\Models\SupportTicket;
+use App\Models\SupportTicketReply;
+use App\Models\User;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminUserRoleEditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_change_user_role_from_filament(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin@test.local',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => UserRole::Customer,
+            'email' => 'customer@test.local',
+            'phone' => '01099998888',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(EditUser::class, ['record' => $customer->getRouteKey()])
+            ->fillForm([
+                'role' => UserRole::Seller,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(UserRole::Seller, $customer->fresh()->role);
+    }
+
+    public function test_admin_can_reply_to_support_ticket_from_view_page(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin2@test.local',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => UserRole::Customer,
+        ]);
+
+        $ticket = SupportTicket::query()->create([
+            'user_id' => $customer->id,
+            'topic_label' => 'اختبار',
+            'related_label' => '—',
+            'message' => 'رسالة',
+            'status' => 'new',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ViewSupportTicket::class, ['record' => $ticket->getRouteKey()])
+            ->callAction('reply', data: [
+                'body' => 'رد من الاختبار',
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseHas('support_ticket_replies', [
+            'support_ticket_id' => $ticket->id,
+            'body' => 'رد من الاختبار',
+            'is_staff' => true,
+        ]);
+
+        $this->assertSame(1, SupportTicketReply::query()->where('support_ticket_id', $ticket->id)->count());
+    }
+}
