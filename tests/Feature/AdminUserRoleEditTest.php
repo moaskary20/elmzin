@@ -35,7 +35,7 @@ class AdminUserRoleEditTest extends TestCase
                 'phone' => '01077776666',
                 'email' => 'panel-admin@test.local',
                 'password' => 'password12',
-                'role' => UserRole::Admin,
+                'role' => UserRole::Admin->value,
                 'is_active' => true,
             ])
             ->call('create')
@@ -65,12 +65,38 @@ class AdminUserRoleEditTest extends TestCase
 
         Livewire::test(EditUser::class, ['record' => $customer->getRouteKey()])
             ->fillForm([
-                'role' => UserRole::Seller,
+                'role' => UserRole::Seller->value,
             ])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertSame(UserRole::Seller, $customer->fresh()->role);
+    }
+
+    public function test_change_role_header_action_updates_user(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin4@test.local',
+            'phone' => '01055554444',
+        ]);
+
+        $customer = User::factory()->create([
+            'role' => UserRole::Customer,
+            'email' => 'change@test.local',
+            'phone' => '01066665555',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(EditUser::class, ['record' => $customer->getRouteKey()])
+            ->callAction('changeRole', data: [
+                'role' => UserRole::Admin->value,
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(UserRole::Admin, $customer->fresh()->role);
     }
 
     public function test_admin_can_change_salon_user_role_like_production_user_19(): void
@@ -91,10 +117,10 @@ class AdminUserRoleEditTest extends TestCase
 
         Livewire::test(EditUser::class, ['record' => $salonUser->getRouteKey()])
             ->assertFormSet([
-                'role' => UserRole::Salon,
+                'role' => UserRole::Salon->value,
             ])
             ->fillForm([
-                'role' => UserRole::Seller,
+                'role' => UserRole::Seller->value,
             ])
             ->call('save')
             ->assertHasNoFormErrors();

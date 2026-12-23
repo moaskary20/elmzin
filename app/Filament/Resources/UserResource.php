@@ -17,10 +17,10 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -53,11 +53,34 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    /**
+     * @return array<string, string>
+     */
+    public static function roleOptions(): array
+    {
+        return collect(UserRole::cases())
+            ->mapWithKeys(fn (UserRole $role): array => [$role->value => $role->getLabel()])
+            ->all();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('نوع الحساب')
+                ->description('اختر أحد الخيارات الأربعة. للمدير فعّل «الحساب نشط» في الأسفل ثم احفظ.')
+                ->schema([
+                    Radio::make('role')
+                        ->label('نوع الحساب')
+                        ->options(static::roleOptions())
+                        ->default(UserRole::Customer->value)
+                        ->required()
+                        ->inline()
+                        ->live()
+                        ->columnSpanFull(),
+                ])
+                ->columns(1)
+                ->columnSpanFull(),
             Section::make('بيانات المستخدم')
-                ->description('لإنشاء مدير للوحة: اختر نوع الحساب «مدير»، فعّل «الحساب نشط»، ثم احفظ.')
                 ->schema([
                     FileUpload::make('avatar')
                         ->label('الصورة')
@@ -85,15 +108,6 @@ class UserResource extends Resource
                         ->required()
                         ->unique(ignoreRecord: true)
                         ->maxLength(255),
-                    ToggleButtons::make('role')
-                        ->label('نوع الحساب')
-                        ->options(UserRole::class)
-                        ->default(UserRole::Customer)
-                        ->required()
-                        ->inline()
-                        ->live()
-                        ->columnSpanFull()
-                        ->helperText('المدير يدخل لوحة الإدارة من /admin — يجب تفعيل «الحساب نشط» أدناه.'),
                     TextInput::make('city')
                         ->label('المدينة')
                         ->maxLength(255),

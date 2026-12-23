@@ -325,6 +325,29 @@ select {
     min-height: 2.75rem !important;
 }
 
+.fi-fo-radio,
+.fi-fo-toggle-buttons,
+.fi-fo-field-wrp-label,
+.fi-fo-field-wrp label,
+.fi-fo-radio input,
+input.fi-radio-input,
+.fi-fo-toggle-buttons-btn {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.fi-fo-radio .fi-fo-field-wrp-label,
+.fi-fo-radio-label {
+    color: var(--mz-gold) !important;
+}
+
+input.fi-radio-input,
+input[type='radio'] {
+    accent-color: var(--mz-gold) !important;
+    width: 1.1rem !important;
+    height: 1.1rem !important;
+}
+
 .fi-fo-toggle-buttons-btn {
     color: var(--mz-gold) !important;
     border-color: var(--mz-line) !important;
