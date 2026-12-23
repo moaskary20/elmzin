@@ -340,8 +340,8 @@ class _AppShellState extends State<AppShell> {
                   ),
                   content: Text(
                     english
-                        ? 'Do you want to close المزين?'
-                        : 'هل تريد إغلاق تطبيق المزين؟',
+                        ? 'Do you want to close Soft?'
+                        : 'هل تريد إغلاق تطبيق Soft؟',
                     style: TextStyle(color: AppColors.goldSoft),
                   ),
                   actions: [

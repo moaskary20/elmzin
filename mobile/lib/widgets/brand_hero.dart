@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_brand.dart';
 import '../theme/settings_tone.dart';
 
 class BrandHero extends StatefulWidget {
@@ -106,7 +107,7 @@ class _BrandHeroState extends State<BrandHero>
                       child: Image.asset(
                         'asset/logo.png',
                         fit: BoxFit.contain,
-                        semanticLabel: 'المزين',
+                        semanticLabel: AppBrand.name,
                       ),
                     ),
                   ),

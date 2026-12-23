@@ -107,7 +107,7 @@ class _PlacesSectionState extends State<PlacesSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.showFeatured) ...[
-            _heading(_english ? 'Muzayen picks' : 'ترشيحات المزين'),
+            _heading(_english ? 'Soft picks' : 'ترشيحات Soft'),
             const SizedBox(height: 14),
             SizedBox(
               height: 292,

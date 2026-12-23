@@ -27,8 +27,8 @@ class AppPopup extends Model
     {
         return static::query()->firstOrCreate([], [
             'is_active' => false,
-            'title' => 'مرحباً بك في المزين',
-            'title_en' => 'Welcome to Elmzin',
+            'title' => 'مرحباً بك في Soft',
+            'title_en' => 'Welcome to Soft',
             'body' => 'احجز كرسيك في أقرب صالون أو مركز تجميل خلال دقائق.',
             'body_en' => 'Book your chair at nearby salons and beauty centers in minutes.',
             'button_label' => 'حسناً',

@@ -188,8 +188,8 @@ class _WalletScreenState extends State<WalletScreen> {
             Expanded(
               child: Text(
                 english
-                    ? 'Top-ups and refunds are added by Al-Muzayyin support.'
-                    : 'يُضاف الشحن والاسترداد إلى محفظتك عن طريق إدارة المزين.',
+                    ? 'Top-ups and refunds are added by Soft support.'
+                    : 'يُضاف الشحن والاسترداد إلى محفظتك عن طريق إدارة Soft.',
                 style: TextStyle(color: tone.muted, fontSize: 12, height: 1.5),
               ),
             ),

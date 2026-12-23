@@ -151,7 +151,7 @@ class ManageMailSettings extends Page
                         ->required(fn (Get $get): bool => (bool) $get('is_active')),
                     TextInput::make('from_name')
                         ->label('اسم المرسل')
-                        ->placeholder('المزين')
+                        ->placeholder('Soft')
                         ->maxLength(100),
                     TextInput::make('reply_to')
                         ->label('الرد على (اختياري)')
@@ -319,8 +319,8 @@ class ManageMailSettings extends Page
         try {
             $setting->configure();
             Mail::mailer('brevo')->raw(
-                "هذه رسالة تجريبية من لوحة تحكم المزين.\nإذا وصلتك فإعدادات Brevo تعمل بشكل صحيح.\n\n".now()->format('Y-m-d H:i'),
-                fn ($message) => $message->to($to)->subject('رسالة تجريبية - المزين'),
+                "هذه رسالة تجريبية من لوحة تحكم Soft.\nإذا وصلتك فإعدادات Brevo تعمل بشكل صحيح.\n\n".now()->format('Y-m-d H:i'),
+                fn ($message) => $message->to($to)->subject('رسالة تجريبية - Soft'),
             );
         } catch (Throwable $e) {
             $this->failure('فشل الإرسال: '.$e->getMessage());

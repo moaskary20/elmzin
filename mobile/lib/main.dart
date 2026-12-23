@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'config/app_brand.dart';
 import 'data/account_store.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_colors.dart';
@@ -59,7 +60,7 @@ class _MuzayenAppState extends State<MuzayenApp> {
   Widget build(BuildContext context) {
     final locale = Locale(_locale);
     return MaterialApp(
-      title: 'المزين',
+      title: AppBrand.name,
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en')],

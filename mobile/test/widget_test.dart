@@ -113,7 +113,7 @@ void main() {
       ),
     );
     await tester.scrollUntilVisible(
-      find.text('ترشيحات المزين'),
+      find.text('ترشيحات Soft'),
       400,
       scrollable: homeScroll,
     );
@@ -949,7 +949,7 @@ void main() {
           const AppNotice(
             id: 5,
             type: 'welcome',
-            title: 'أهلاً بك في المزين',
+            title: 'أهلاً بك في Soft',
             body: 'سعداء بانضمامك!',
             read: true,
           ),

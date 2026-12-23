@@ -21,8 +21,8 @@ enum _SalonStep {
   plan(
     'اختر باقة الاشتراك',
     'Choose a subscription plan',
-    'ابدأ رحلتك مع المزين، ويمكنك الترقية لاحقاً.',
-    'Start with Al-Muzayyin — you can upgrade later.',
+    'ابدأ رحلتك مع Soft، ويمكنك الترقية لاحقاً.',
+    'Start with Soft — you can upgrade later.',
     Icons.workspace_premium_outlined,
   ),
   services(
@@ -76,8 +76,8 @@ enum _SellerStep {
   plan(
     'اختر باقة الاشتراك',
     'Choose a subscription plan',
-    'اشترك لنشر منتجاتك في متجر المزين.',
-    'Subscribe to publish products in Al-Muzayyin shop.',
+    'اشترك لنشر منتجاتك في متجر Soft.',
+    'Subscribe to publish products in the Soft shop.',
     Icons.workspace_premium_outlined,
   ),
   documents(
@@ -1212,7 +1212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           size: 112,
           logoKey: const Key('register-logo'),
           title: _t('أنشئ حسابك', 'Create your account'),
-          subtitle: _t('انضم إلى المزين واحجز في أفضل مراكز التجميل بسهولة.', 'Join Al-Muzayyin and book top beauty centers easily.'),
+          subtitle: _t('انضم إلى Soft واحجز في أفضل مراكز التجميل بسهولة.', 'Join Soft and book top beauty centers easily.'),
         ),
         const SizedBox(height: 24),
         Text(

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Elmzin — Book chairs at salons &amp; beauty centers</title>
+    <title>Soft — Book chairs at salons &amp; beauty centers</title>
     <meta
       name="description"
-      content="Elmzin connects customers with barbershops and beauty centers. Discover salons, choose a service, and book your chair in minutes."
+      content="Soft connects customers with barbershops and beauty centers. Discover salons, choose a service, and book your chair in minutes."
     />
     <link rel="icon" href="{{ asset('img/landing/logo.png') }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -756,9 +756,9 @@
   <body>
     <header class="nav" id="nav">
       <div class="shell nav-inner">
-        <a class="brand" href="#top" aria-label="Elmzin home">
-          <img src="{{ asset('img/landing/logo.png') }}" alt="Elmzin logo" />
-          <span>Elmzin</span>
+        <a class="brand" href="#top" aria-label="Soft home">
+          <img src="{{ asset('img/landing/logo.png') }}" alt="Soft logo" />
+          <span>Soft</span>
         </a>
         <button class="nav-toggle" type="button" id="navToggle" aria-label="Open menu">Menu</button>
         <nav class="nav-links" aria-label="Primary">
@@ -786,16 +786,16 @@
         <div class="shell hero-copy">
           <div class="hero-brand">
             <img src="{{ asset('img/landing/logo.png') }}" alt="" />
-            <strong>Elmzin</strong>
+            <strong>Soft</strong>
           </div>
           <h1>Your chair is waiting.</h1>
           <p>
-            Elmzin connects customers with barbershops and beauty centers—so booking
+            Soft connects customers with barbershops and beauty centers—so booking
             a cut, color, or treatment takes minutes, not phone calls.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#download">Download the app</a>
-            <a class="btn btn-ghost" href="#about">Discover Elmzin</a>
+            <a class="btn btn-ghost" href="#about">Discover Soft</a>
           </div>
         </div>
       </section>
@@ -806,7 +806,7 @@
             <p class="section-kicker">About us</p>
             <h2 class="section-title">The bridge between guests and great chairs.</h2>
             <p class="section-lead">
-              Elmzin is a booking marketplace built for grooming and beauty.
+              Soft is a booking marketplace built for grooming and beauty.
               Customers discover trusted salons nearby, compare services, and lock
               a time. The app is organized into three main categories—Men, Women,
               and Kids—so every guest finds the right chair faster. Salons and
@@ -829,7 +829,7 @@
         <div class="shell">
           <div class="reveal">
             <p class="section-kicker">App categories</p>
-            <h2 class="section-title">Three main sections inside Elmzin.</h2>
+            <h2 class="section-title">Three main sections inside Soft.</h2>
             <p class="section-lead">
               Browse by who the visit is for—then pick a salon, service, and time.
             </p>
@@ -971,7 +971,7 @@
             <p class="section-kicker">Vision</p>
             <h2 class="section-title">The default way cities book beauty &amp; grooming.</h2>
             <p class="section-lead">
-              We envision Elmzin as the trusted layer between neighborhoods and
+              We envision Soft as the trusted layer between neighborhoods and
               their favorite chairs—where every verified salon is bookable, every
               specialist is visible, and every guest arrives knowing the chair is
               ready.
@@ -992,7 +992,7 @@
         <div class="shell download-inner">
           <div class="reveal">
             <p class="section-kicker">Download app</p>
-            <h2 class="section-title">Take Elmzin with you.</h2>
+            <h2 class="section-title">Take Soft with you.</h2>
             <p class="section-lead">
               Browse salons, pick a service, choose a time, and manage bookings from
               Android or iPhone—built for Arabic and English.
@@ -1003,7 +1003,7 @@
                 href="https://play.google.com/store"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Get Elmzin on Google Play"
+                aria-label="Get Soft on Google Play"
               >
                 <img
                   src="{{ asset('img/landing/google-play.png') }}"
@@ -1021,7 +1021,7 @@
                 href="https://apps.apple.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download Elmzin on the App Store"
+                aria-label="Download Soft on the App Store"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28">
                   <path
@@ -1050,14 +1050,14 @@
       <div class="shell footer-inner">
         <div class="brand">
           <img src="{{ asset('img/landing/logo.png') }}" alt="" width="36" height="36" style="width:36px;height:36px;border-radius:50%" />
-          <span>Elmzin</span>
+          <span>Soft</span>
         </div>
         <div class="footer-links">
           <a href="{{ url('/privacy.html') }}">Privacy</a>
           <a href="{{ url('/delete.html') }}">Delete account</a>
           <a href="#download">Get the app</a>
         </div>
-        <p style="margin:0">© {{ date('Y') }} Elmzin. All rights reserved.</p>
+        <p style="margin:0">© {{ date('Y') }} Soft. All rights reserved.</p>
       </div>
     </footer>
 

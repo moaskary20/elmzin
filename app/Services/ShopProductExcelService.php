@@ -84,7 +84,7 @@ class ShopProductExcelService
         $guide->getColumnDimension('A')->setWidth(70);
         $spreadsheet->setActiveSheetIndex(0);
 
-        $filename = 'قالب-منتجات-المزين.xlsx';
+        $filename = 'قالب-منتجات-Soft.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');

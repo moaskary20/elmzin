@@ -340,8 +340,8 @@ class AuthController extends Controller
             );
 
             Mail::raw(
-                "مرحباً {$user->name}،\n\nرمز استعادة كلمة المرور في تطبيق المزين هو: {$code}\n\nالرمز صالح لمدة ".self::RESET_MINUTES.' دقيقة. إذا لم تطلب ذلك فتجاهل هذه الرسالة.',
-                fn ($message) => $message->to($user->email)->subject('رمز استعادة كلمة المرور - المزين'),
+                "مرحباً {$user->name}،\n\nرمز استعادة كلمة المرور في تطبيق Soft هو: {$code}\n\nالرمز صالح لمدة ".self::RESET_MINUTES.' دقيقة. إذا لم تطلب ذلك فتجاهل هذه الرسالة.',
+                fn ($message) => $message->to($user->email)->subject('رمز استعادة كلمة المرور - Soft'),
             );
         }
 

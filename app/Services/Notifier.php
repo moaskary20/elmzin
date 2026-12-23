@@ -333,10 +333,10 @@ class Notifier
             $this->send(
                 $user->id,
                 'welcome',
-                'أهلاً بك في المزين',
+                'أهلاً بك في Soft',
                 'تم استلام طلب انضمام صالونك وهو الآن قيد المراجعة، وسنبلغك فور توثيقه.',
                 [],
-                'Welcome to Elmzin',
+                'Welcome to Soft',
                 'Your salon join request was received and is under review. We will notify you once it is verified.',
             );
 
@@ -347,10 +347,10 @@ class Notifier
             $this->send(
                 $user->id,
                 'welcome',
-                'أهلاً بك في المزين',
+                'أهلاً بك في Soft',
                 'سعداء بانضمامك! اكتشف أفضل الصالونات واحجز موعدك بسهولة.',
                 [],
-                'Welcome to Elmzin',
+                'Welcome to Soft',
                 'Glad you joined! Discover top salons and book with ease.',
             );
         }

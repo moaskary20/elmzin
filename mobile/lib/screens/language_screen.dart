@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/account_store.dart';
+import '../config/app_brand.dart';
 import '../theme/app_colors.dart';
 import '../theme/system_bars.dart';
 import 'app_shell.dart';
@@ -220,7 +221,7 @@ class _FloatingLogoState extends State<_FloatingLogo>
         'asset/logo.png',
         width: 210,
         fit: BoxFit.contain,
-        semanticLabel: 'المزين',
+        semanticLabel: AppBrand.name,
       ),
     );
   }

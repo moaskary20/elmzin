@@ -131,7 +131,7 @@ class NotificationLocalizer
     {
         return match ($item->type) {
             'welcome' => [
-                'title_en' => 'Welcome to Elmzin',
+                'title_en' => 'Welcome to Soft',
                 'body_en' => str_contains((string) $item->body, 'صالون')
                     ? 'Your salon join request was received and is under review. We will notify you once it is verified.'
                     : 'Glad you joined! Discover top salons and book with ease.',
@@ -415,7 +415,8 @@ class NotificationLocalizer
             'تم تغيير موعد الحجز' => 'Booking rescheduled',
             'تم تغيير موعد حجز' => 'Booking rescheduled',
             'تم تفعيل اشتراكك' => 'Subscription activated',
-            'أهلاً بك في المزين' => 'Welcome to Elmzin',
+            'أهلاً بك في Soft' => 'Welcome to Soft',
+            'أهلاً بك في المزين' => 'Welcome to Soft',
             'تم تغيير كلمة المرور' => 'Password changed',
             'تم توثيق صالونك' => 'Salon verified',
             'لم يتم قبول طلب التوثيق' => 'Verification not approved',

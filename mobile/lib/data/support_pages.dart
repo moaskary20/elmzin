@@ -140,9 +140,9 @@ SupportPage fallbackPage(String slug) {
       slug: 'privacy',
       title: 'سياسة الخصوصية',
       titleEn: 'Privacy policy',
-      intro: 'المزين يربط ملفك وتفضيلاتك بحسابك.',
+      intro: 'Soft يربط ملفك وتفضيلاتك بحسابك.',
       introEn:
-          'Al-Muzayyin keeps your profile and preferences with your account.',
+          'Soft keeps your profile and preferences with your account.',
       blocks: [
         SupportBlock(
           title: 'ما يُحفظ مع الحساب',

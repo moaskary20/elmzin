@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('المزين')
+            ->brandName('Soft')
             ->brandLogo(fn () => view('filament.brand'))
             ->favicon(asset('img/logo.png'))
             ->font('Cairo')

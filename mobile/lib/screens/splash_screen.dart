@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/app_brand.dart';
 import '../data/account_store.dart';
 import '../theme/system_bars.dart';
 import 'language_screen.dart';
@@ -81,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ? const SizedBox.shrink()
                 : bytes == null
                 ? Text(
-                    'المزين',
+                    AppBrand.name,
                     key: const Key('splash-logo-fallback'),
                     style: TextStyle(
                       color: const Color(0xFFD9B25B),
@@ -97,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                     gaplessPlayback: true,
-                    semanticLabel: 'المزين',
+                    semanticLabel: AppBrand.name,
                   ),
           ),
         ),
