@@ -17,6 +17,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -62,21 +63,33 @@ class UserResource extends Resource
             ->all();
     }
 
+    public static function roleLabelFor(mixed $role): string
+    {
+        if ($role instanceof UserRole) {
+            return $role->getLabel();
+        }
+
+        return UserRole::tryFrom((string) $role)?->getLabel() ?? 'عميل';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Section::make('بيانات المستخدم')
                 ->description('لحساب مدير: اختر «مدير» من قائمة نوع الحساب، فعّل «الحساب نشط»، ثم أنشئ.')
                 ->schema([
-                    Select::make('role')
+                    Placeholder::make('role_current')
+                        ->label('النوع المحدد حالياً')
+                        ->content(fn (Get $get, ?User $record): string => UserResource::roleLabelFor(
+                            $get('role') ?? $record?->role?->value ?? UserRole::Customer->value
+                        ))
+                        ->columnSpanFull(),
+                    Radio::make('role')
                         ->label('نوع الحساب')
                         ->options(static::roleOptions())
-                        ->default(UserRole::Customer->value)
-                        ->native(true)
                         ->required()
-                        ->live()
                         ->columnSpanFull()
-                        ->helperText('أو استخدم زر «تحديد نوع الحساب» أعلى الصفحة إن لم تفتح القائمة.'),
+                        ->helperText('الطريقة الأسهل: من أعلى الصفحة اضغط «نوع الحساب (اضغط هنا)» ثم مدير / عميل / صالون / بائع.'),
                     FileUpload::make('avatar')
                         ->label('الصورة')
                         ->image()

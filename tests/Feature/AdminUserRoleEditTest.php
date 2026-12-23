@@ -30,13 +30,9 @@ class AdminUserRoleEditTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(CreateUser::class)
-            ->callAction('setRole', data: [
-                'role' => UserRole::Admin->value,
-            ])
+            ->callAction('quickAdmin')
             ->assertHasNoActionErrors()
-            ->assertFormSet([
-                'role' => UserRole::Admin->value,
-            ]);
+            ->assertSet('data.role', UserRole::Admin->value);
     }
 
     public function test_admin_can_create_admin_user_from_filament(): void
@@ -112,9 +108,7 @@ class AdminUserRoleEditTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(EditUser::class, ['record' => $customer->getRouteKey()])
-            ->callAction('changeRole', data: [
-                'role' => UserRole::Admin->value,
-            ])
+            ->callAction('quickAdmin')
             ->assertHasNoActionErrors();
 
         $this->assertSame(UserRole::Admin, $customer->fresh()->role);

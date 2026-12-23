@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -18,35 +19,55 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('changeRole')
-                ->label('تغيير نوع الحساب')
+            ActionGroup::make([
+                Action::make('quickAdmin')
+                    ->label('مدير')
+                    ->action(fn () => $this->assignRole(UserRole::Admin)),
+                Action::make('quickCustomer')
+                    ->label('عميل')
+                    ->action(fn () => $this->assignRole(UserRole::Customer)),
+                Action::make('quickSalon')
+                    ->label('صالون')
+                    ->action(fn () => $this->assignRole(UserRole::Salon)),
+                Action::make('quickSeller')
+                    ->label('بائع')
+                    ->action(fn () => $this->assignRole(UserRole::Seller)),
+            ])
+                ->label('نوع الحساب (اضغط هنا)')
                 ->icon(Heroicon::OutlinedUserCircle)
                 ->color('warning')
+                ->button(),
+            Action::make('changeRole')
+                ->label('من قائمة')
+                ->icon(Heroicon::OutlinedChevronDown)
                 ->schema([
                     Select::make('role')
                         ->label('نوع الحساب')
                         ->options(UserResource::roleOptions())
                         ->default(fn (): string => $this->getRecord()->role->value)
-                        ->required()
-                        ->native(true),
+                        ->native(true)
+                        ->required(),
                 ])
                 ->modalHeading('تغيير نوع الحساب')
                 ->modalSubmitActionLabel('تحديث النوع')
                 ->action(function (array $data): void {
-                    $this->getRecord()->update([
-                        'role' => $data['role'],
-                    ]);
-
-                    $this->fillForm();
-
-                    Notification::make()
-                        ->title('تم تحديث نوع الحساب')
-                        ->body(UserRole::from($data['role'])->getLabel())
-                        ->success()
-                        ->send();
+                    $this->assignRole(UserRole::from($data['role']));
                 }),
             DeleteAction::make(),
         ];
+    }
+
+    protected function assignRole(UserRole $role): void
+    {
+        $this->getRecord()->update(['role' => $role->value]);
+        $this->data['role'] = $role->value;
+        $this->fillForm();
+
+        Notification::make()
+            ->title('تم تحديث نوع الحساب')
+            ->body($role->getLabel())
+            ->success()
+            ->send();
     }
 
     /**
@@ -57,6 +78,19 @@ class EditUser extends EditRecord
     {
         if (($data['role'] ?? null) instanceof UserRole) {
             $data['role'] = $data['role']->value;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        if (filled($this->data['role'] ?? null)) {
+            $data['role'] = $this->data['role'];
         }
 
         return $data;
