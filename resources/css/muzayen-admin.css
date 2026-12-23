@@ -325,6 +325,18 @@ select {
     min-height: 2.75rem !important;
 }
 
+.fi-fo-toggle-buttons-btn {
+    color: var(--mz-gold) !important;
+    border-color: var(--mz-line) !important;
+    background: #070707 !important;
+}
+
+.fi-fo-toggle-buttons-btn.fi-active {
+    color: #14120c !important;
+    background: var(--mz-gold) !important;
+    border-color: var(--mz-gold) !important;
+}
+
 .fi-section,
 .fi-wi-stats-overview-stat,
 .fi-ta-ctn {

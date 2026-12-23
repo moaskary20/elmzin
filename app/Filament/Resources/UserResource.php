@@ -20,8 +20,10 @@ use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -55,7 +57,7 @@ class UserResource extends Resource
     {
         return $schema->components([
             Section::make('بيانات المستخدم')
-                ->description('اختر نوع الحساب عند الإنشاء. دور المدير يفتح لوحة الإدارة فقط لمن يملك صلاحية الدخول.')
+                ->description('لإنشاء مدير للوحة: اختر نوع الحساب «مدير»، فعّل «الحساب نشط»، ثم احفظ.')
                 ->schema([
                     FileUpload::make('avatar')
                         ->label('الصورة')
@@ -83,13 +85,15 @@ class UserResource extends Resource
                         ->required()
                         ->unique(ignoreRecord: true)
                         ->maxLength(255),
-                    Select::make('role')
+                    ToggleButtons::make('role')
                         ->label('نوع الحساب')
                         ->options(UserRole::class)
                         ->default(UserRole::Customer)
                         ->required()
-                        ->native(true)
-                        ->helperText('اختر نوع الحساب ثم اضغط «حفظ» أسفل الصفحة.'),
+                        ->inline()
+                        ->live()
+                        ->columnSpanFull()
+                        ->helperText('المدير يدخل لوحة الإدارة من /admin — يجب تفعيل «الحساب نشط» أدناه.'),
                     TextInput::make('city')
                         ->label('المدينة')
                         ->maxLength(255),
@@ -106,8 +110,15 @@ class UserResource extends Resource
                         ->minLength(8)
                         ->helperText('في التعديل اتركها فارغة للإبقاء على كلمة المرور الحالية.'),
                     Toggle::make('is_active')
-                        ->label('يمكنه الحجز')
-                        ->default(true),
+                        ->label('الحساب نشط')
+                        ->default(true)
+                        ->helperText(function (Get $get): string {
+                            $role = $get('role');
+
+                            return ($role === UserRole::Admin || $role === UserRole::Admin->value)
+                                ? 'مطلوب للمدير لتسجيل الدخول إلى لوحة الإدارة.'
+                                : 'عند الإيقاف لا يستطيع العميل الحجز من التطبيق.';
+                        }),
                     Toggle::make('notifications_enabled')
                         ->label('الإشعارات')
                         ->default(true),
@@ -124,10 +135,12 @@ class UserResource extends Resource
                         ->required(),
                     Placeholder::make('loyalty_balance')
                         ->label('رصيد نقاط الولاء')
-                        ->content(fn (?User $record): string => (string) ($record->loyalty_points ?? 0)),
+                        ->content(fn (?User $record): string => (string) ($record->loyalty_points ?? 0))
+                        ->visible(fn (string $operation): bool => $operation !== 'create'),
                     Placeholder::make('wallet_balance_view')
                         ->label('رصيد المحفظة')
-                        ->content(fn (?User $record): string => number_format((float) ($record->wallet_balance ?? 0), 2).' ج.م'),
+                        ->content(fn (?User $record): string => number_format((float) ($record->wallet_balance ?? 0), 2).' ج.م')
+                        ->visible(fn (string $operation): bool => $operation !== 'create'),
                 ])
                 ->columns(2)
                 ->columnSpanFull(),

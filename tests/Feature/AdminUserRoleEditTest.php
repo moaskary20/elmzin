@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\SupportTickets\Pages\ViewSupportTicket;
+use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketReply;
@@ -16,6 +17,35 @@ use Tests\TestCase;
 class AdminUserRoleEditTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_create_admin_user_from_filament(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin-create@test.local',
+            'phone' => '01022221111',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'مدير جديد',
+                'phone' => '01077776666',
+                'email' => 'panel-admin@test.local',
+                'password' => 'password12',
+                'role' => UserRole::Admin,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $created = User::query()->where('email', 'panel-admin@test.local')->first();
+        $this->assertNotNull($created);
+        $this->assertSame(UserRole::Admin, $created->role);
+        $this->assertTrue($created->canAccessPanel(Filament::getPanel('admin')));
+    }
 
     public function test_admin_can_change_user_role_from_filament(): void
     {
