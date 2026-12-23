@@ -15,6 +15,7 @@ use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Actions as SchemaActions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -82,6 +83,15 @@ class SupportTicketResource extends Resource
                         ])
                         ->columns(2)
                         ->placeholder('لا توجد ردود بعد.'),
+                ])
+                ->columnSpanFull(),
+            Section::make('رد الإدارة')
+                ->description('اكتب ردك هنا ليظهر للعميل في التطبيق.')
+                ->visible(fn (SupportTicket $record): bool => $record->status !== 'closed')
+                ->schema([
+                    SchemaActions::make([
+                        self::makeReplyAction(name: 'replyFromInfolist'),
+                    ]),
                 ])
                 ->columnSpanFull(),
         ]);
@@ -154,11 +164,14 @@ class SupportTicketResource extends Resource
     /**
      * @param  (callable(): mixed)|null  $afterReply
      */
-    public static function makeReplyAction(?callable $afterReply = null): Action
+    public static function makeReplyAction(?callable $afterReply = null, string $name = 'reply'): Action
     {
-        return Action::make('reply')
-            ->label('رد')
+        $label = $name === 'reply' ? 'رد' : 'رد على الرسالة';
+
+        return Action::make($name)
+            ->label($label)
             ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+            ->color('primary')
             ->visible(fn (SupportTicket $record): bool => $record->status !== 'closed')
             ->schema([
                 Textarea::make('body')
@@ -169,7 +182,13 @@ class SupportTicketResource extends Resource
             ])
             ->modalHeading('رد على الرسالة')
             ->modalSubmitActionLabel('إرسال الرد')
-            ->action(function (SupportTicket $record, array $data) use ($afterReply): void {
+            ->action(function (array $data, Action $action) use ($afterReply): void {
+                $record = $action->getRecord();
+
+                if (! $record instanceof SupportTicket) {
+                    return;
+                }
+
                 $record->addStaffReply(
                     $data['body'],
                     Filament::auth()->id(),

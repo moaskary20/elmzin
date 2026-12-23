@@ -43,6 +43,35 @@ class AdminUserRoleEditTest extends TestCase
         $this->assertSame(UserRole::Seller, $customer->fresh()->role);
     }
 
+    public function test_admin_can_change_salon_user_role_like_production_user_19(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'email' => 'admin3@test.local',
+        ]);
+
+        $salonUser = User::factory()->create([
+            'role' => UserRole::Salon,
+            'email' => 'alistyle@test.local',
+            'phone' => '010004566897',
+        ]);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(EditUser::class, ['record' => $salonUser->getRouteKey()])
+            ->assertFormSet([
+                'role' => UserRole::Salon,
+            ])
+            ->fillForm([
+                'role' => UserRole::Seller,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(UserRole::Seller, $salonUser->fresh()->role);
+    }
+
     public function test_admin_can_reply_to_support_ticket_from_view_page(): void
     {
         $admin = User::factory()->create([
@@ -66,7 +95,7 @@ class AdminUserRoleEditTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
         Livewire::test(ViewSupportTicket::class, ['record' => $ticket->getRouteKey()])
-            ->callAction('reply', data: [
+            ->callAction('replyFromHeader', data: [
                 'body' => 'رد من الاختبار',
             ])
             ->assertHasNoActionErrors();

@@ -88,7 +88,8 @@ class UserResource extends Resource
                         ->options(UserRole::class)
                         ->default(UserRole::Customer)
                         ->required()
-                        ->native(false),
+                        ->native(true)
+                        ->helperText('اختر نوع الحساب ثم اضغط «حفظ» أسفل الصفحة.'),
                     TextInput::make('city')
                         ->label('المدينة')
                         ->maxLength(255),

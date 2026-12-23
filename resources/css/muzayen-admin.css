@@ -303,6 +303,28 @@ h2 {
     box-shadow: none !important;
 }
 
+/* Keep selects, modals, and dropdowns usable above the custom layout. */
+.fi-dropdown-panel,
+.fi-modal-window,
+.fi-modal-close-overlay,
+.fi-select-list,
+select option {
+    z-index: 120 !important;
+}
+
+.fi-main-ctn,
+.fi-page,
+.fi-section,
+.fi-section-content,
+.fi-fo-field-wrp {
+    overflow: visible !important;
+}
+
+select {
+    cursor: pointer !important;
+    min-height: 2.75rem !important;
+}
+
 .fi-section,
 .fi-wi-stats-overview-stat,
 .fi-ta-ctn {

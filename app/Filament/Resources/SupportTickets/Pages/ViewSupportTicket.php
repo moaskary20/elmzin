@@ -26,6 +26,7 @@ class ViewSupportTicket extends ViewRecord
         return [
             SupportTicketResource::makeReplyAction(
                 afterReply: fn () => $this->record = $this->record->fresh(['user', 'replies']),
+                name: 'replyFromHeader',
             ),
         ];
     }
