@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../data/shop_cart_store.dart';
 import '../data/shop_catalog.dart';
+import '../data/shop_wishlist_store.dart';
 import '../theme/app_colors.dart';
+import '../widgets/shop_commerce_icons.dart';
 import 'product_detail_screen.dart';
-import 'shop_cart_screen.dart';
 
 class ShopScreen extends StatefulWidget {
-  const ShopScreen({super.key, required this.locale});
+  const ShopScreen({
+    super.key,
+    required this.locale,
+    this.onOpenCart,
+    this.onOpenWishlist,
+  });
 
   final Locale locale;
+  final VoidCallback? onOpenCart;
+  final VoidCallback? onOpenWishlist;
 
   @override
   State<ShopScreen> createState() => _ShopScreenState();
@@ -26,7 +34,9 @@ class _ShopScreenState extends State<ShopScreen> {
   void initState() {
     super.initState();
     ShopCartStore.instance.load();
+    ShopWishlistStore.instance.load();
     ShopCartStore.instance.addListener(_onCart);
+    ShopWishlistStore.instance.addListener(_onCart);
     _load();
   }
 
@@ -37,20 +47,13 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void dispose() {
     ShopCartStore.instance.removeListener(_onCart);
+    ShopWishlistStore.instance.removeListener(_onCart);
     super.dispose();
   }
 
-  Future<void> _openCart() async {
-    final english = widget.locale.languageCode == 'en';
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => Directionality(
-          textDirection: english ? TextDirection.ltr : TextDirection.rtl,
-          child: ShopCartScreen(locale: widget.locale),
-        ),
-      ),
-    );
-  }
+  void _openCart() => (widget.onOpenCart ?? () {})();
+
+  void _openWishlist() => (widget.onOpenWishlist ?? () {})();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -83,8 +86,12 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _openProduct(ShopProduct product) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) =>
-            ProductDetailScreen(product: product, locale: widget.locale),
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          locale: widget.locale,
+          onOpenCart: _openCart,
+          onOpenWishlist: _openWishlist,
+        ),
       ),
     );
   }
@@ -117,58 +124,10 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                   ),
                 ),
-                Material(
-                  color: AppColors.panel,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    key: const Key('shop-open-cart'),
-                    onTap: _openCart,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.shopping_bag_outlined,
-                            color: AppColors.gold,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            english ? 'Cart' : 'السلة',
-                            style: TextStyle(
-                              color: AppColors.gold,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (ShopCartStore.instance.count > 0) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '${ShopCartStore.instance.count}',
-                                style: TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
+                ShopCommerceIcons(
+                  english: english,
+                  onOpenCart: _openCart,
+                  onOpenWishlist: _openWishlist,
                 ),
               ],
             ),
@@ -286,6 +245,8 @@ class _ShopScreenState extends State<ShopScreen> {
                     product: product,
                     english: english,
                     onTap: () => _openProduct(product),
+                    onToggleWishlist: () =>
+                        ShopWishlistStore.instance.toggle(product),
                   );
                 },
               ),
@@ -396,11 +357,13 @@ class _ProductCard extends StatelessWidget {
     required this.product,
     required this.english,
     required this.onTap,
+    required this.onToggleWishlist,
   });
 
   final ShopProduct product;
   final bool english;
   final VoidCallback onTap;
+  final VoidCallback onToggleWishlist;
 
   @override
   Widget build(BuildContext context) {
@@ -444,6 +407,14 @@ class _ProductCard extends StatelessWidget {
                                 color: AppColors.gold,
                                 size: 36,
                               ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 8,
+                      end: 8,
+                      child: ProductWishlistMark(
+                        productId: product.id,
+                        onToggle: onToggleWishlist,
                       ),
                     ),
                     if (product.onSale)

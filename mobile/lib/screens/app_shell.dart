@@ -19,7 +19,9 @@ import 'salon_screen.dart';
 import 'search_screen.dart';
 import 'services_screen.dart';
 import 'settings_screen.dart';
+import 'shop_cart_screen.dart';
 import 'shop_screen.dart';
+import 'shop_wishlist_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.locale});
@@ -69,10 +71,21 @@ class _AppShellState extends State<AppShell> {
     // account fields without letting a stale prefs read wipe English.
     AccountStore.instance.load().then((_) {
       if (!mounted) return;
-      final code = AccountStore.normalizeLocale(AccountStore.instance.locale);
+      final account = AccountStore.instance;
+      final code = AccountStore.normalizeLocale(account.locale);
       if (code != _locale.languageCode) {
-        setState(() => _locale = Locale(code));
+        _locale = Locale(code);
       }
+      if (account.consumeHomeTabRequest()) {
+        _index = 0;
+        _salonId = null;
+        _salonSlug = null;
+        _category = null;
+        _favorites = false;
+        _notices = false;
+        _cart = false;
+      }
+      setState(() {});
     });
     NotificationsStore.instance.attach();
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowPopup());
@@ -148,11 +161,52 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _onAccount() {
-    final code = AccountStore.instance.locale;
+    final account = AccountStore.instance;
+    final code = account.locale;
     if ((code == 'ar' || code == 'en') && code != _locale.languageCode) {
       _locale = Locale(code);
     }
+    if (account.consumeHomeTabRequest()) {
+      _index = 0;
+      _salonId = null;
+      _salonSlug = null;
+      _category = null;
+      _favorites = false;
+      _notices = false;
+      _cart = false;
+    }
     if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleLocale() async {
+    final next = _locale.languageCode == 'en' ? 'ar' : 'en';
+    await AccountStore.instance.setLocale(next);
+    if (!mounted) return;
+    setState(() => _locale = Locale(next));
+  }
+
+  Future<void> _openShopCart() async {
+    final english = _locale.languageCode == 'en';
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Directionality(
+          textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+          child: ShopCartScreen(locale: _locale),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openShopWishlist() async {
+    final english = _locale.languageCode == 'en';
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Directionality(
+          textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+          child: ShopWishlistScreen(locale: _locale),
+        ),
+      ),
+    );
   }
 
   void _openSalon(int id, String slug) {
@@ -289,7 +343,13 @@ class _AppShellState extends State<AppShell> {
       ),
       _belowHeader(SearchScreen(locale: _locale, onOpenSalon: _openSalon)),
       _belowHeader(ServicesScreen(locale: _locale, onOpenSalon: _openSalon)),
-      _belowHeader(ShopScreen(locale: _locale)),
+      _belowHeader(
+        ShopScreen(
+          locale: _locale,
+          onOpenCart: _openShopCart,
+          onOpenWishlist: _openShopWishlist,
+        ),
+      ),
       _belowHeader(_settingsPage),
     ];
 
@@ -322,6 +382,18 @@ class _AppShellState extends State<AppShell> {
             }
             if (_category != null) {
               setState(() => _category = null);
+              return;
+            }
+            if (_index != 0) {
+              setState(() {
+                _index = 0;
+                _salonId = null;
+                _salonSlug = null;
+                _category = null;
+                _favorites = false;
+                _notices = false;
+                _cart = false;
+              });
               return;
             }
             final leave = await showDialog<bool>(
@@ -434,9 +506,13 @@ class _AppShellState extends State<AppShell> {
                     child: HomeHeader(
                       english: english,
                       palette: _palette,
+                      shopTab: _index == 4,
                       onOpenFavorites: _openFavorites,
                       onOpenNotifications: _openNotifications,
                       onOpenCart: _openCart,
+                      onOpenShopCart: _openShopCart,
+                      onOpenShopWishlist: _openShopWishlist,
+                      onToggleLocale: _toggleLocale,
                     ),
                   ),
                 Positioned(

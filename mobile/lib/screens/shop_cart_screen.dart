@@ -358,6 +358,7 @@ class _ShopCartScreenState extends State<ShopCartScreen> {
   }
 
   Widget _cartStep(ShopCartStore cart) {
+    final addMore = _t('إضافة منتجات', 'Add more products');
     if (cart.isEmpty) {
       return Center(
         key: const ValueKey('shop-cart-empty'),
@@ -394,10 +395,27 @@ class _ShopCartScreenState extends State<ShopCartScreen> {
     return ListView.separated(
       key: const ValueKey('shop-cart-list'),
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 20),
-      itemCount: cart.items.length,
+      itemCount: cart.items.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final item = cart.items[index];
+        if (index == 0) {
+          return Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              key: const Key('shop-cart-add-more'),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: Icon(Icons.add_rounded, color: AppColors.gold),
+              label: Text(
+                addMore,
+                style: TextStyle(
+                  color: AppColors.gold,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          );
+        }
+        final item = cart.items[index - 1];
         return Container(
           key: Key('shop-cart-item-${item.productId}'),
           padding: const EdgeInsets.all(12),

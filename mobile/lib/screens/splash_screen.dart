@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../config/app_brand.dart';
 import '../data/account_store.dart';
 import '../theme/system_bars.dart';
+import 'app_shell.dart';
 import 'language_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -47,12 +48,16 @@ class _SplashScreenState extends State<SplashScreen> {
   void _openNext() {
     if (_left || !mounted) return;
     _left = true;
-    // Always ask for language on each cold start so the user can switch
-    // Arabic/English every time the app is opened.
+    final localeCode = AccountStore.normalizeLocale(
+      AccountStore.instance.locale,
+    );
+    final next = AccountStore.instance.localeChosen
+        ? AppShell(locale: Locale(localeCode))
+        : const LanguageScreen();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 600),
-        pageBuilder: (_, _, _) => const LanguageScreen(),
+        pageBuilder: (_, _, _) => next,
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
         },

@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../data/shop_cart_store.dart';
 import '../data/shop_catalog.dart';
+import '../data/shop_wishlist_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/system_bars.dart';
-import 'shop_cart_screen.dart';
+import '../widgets/shop_commerce_icons.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
     super.key,
     required this.product,
     required this.locale,
+    this.onOpenCart,
+    this.onOpenWishlist,
   });
 
   final ShopProduct product;
   final Locale locale;
+  final VoidCallback? onOpenCart;
+  final VoidCallback? onOpenWishlist;
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -46,6 +51,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _qty = product.inStock ? 1 : 0;
+    ShopCartStore.instance.load();
+    ShopWishlistStore.instance.load();
+    ShopCartStore.instance.addListener(_onStores);
+    ShopWishlistStore.instance.addListener(_onStores);
+  }
+
+  @override
+  void dispose() {
+    ShopCartStore.instance.removeListener(_onStores);
+    ShopWishlistStore.instance.removeListener(_onStores);
+    super.dispose();
+  }
+
+  void _onStores() {
+    if (mounted) setState(() {});
+  }
+
+  void _openCart() {
+    if (widget.onOpenCart != null) {
+      widget.onOpenCart!();
+      return;
+    }
+  }
+
+  void _openWishlist() {
+    if (widget.onOpenWishlist != null) {
+      widget.onOpenWishlist!();
+      return;
+    }
+  }
+
+  void _toggleWishlist() {
+    ShopWishlistStore.instance.toggle(product);
+  }
+
+  void _addedToCartSnack() {
+    final english = _english;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(english ? 'Added to cart' : 'تمت الإضافة إلى السلة'),
+        action: SnackBarAction(
+          label: english ? 'Cart' : 'السلة',
+          onPressed: _openCart,
+        ),
+      ),
+    );
   }
 
   void _changeQty(int delta) {
@@ -99,6 +150,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         size: english ? 24 : 18,
                       ),
                     ),
+                    actions: [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 8,
+                          end: 8,
+                        ),
+                        child: ShopCommerceIcons(
+                          english: english,
+                          dense: true,
+                          onOpenCart: _openCart,
+                          onOpenWishlist: _openWishlist,
+                        ),
+                      ),
+                    ],
                     flexibleSpace: FlexibleSpaceBar(
                       background: Stack(
                         fit: StackFit.expand,
@@ -120,6 +185,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     color: AppColors.gold,
                                     size: 72,
                                   ),
+                          ),
+                          PositionedDirectional(
+                            top: top + 56,
+                            end: 16,
+                            child: ProductWishlistMark(
+                              productId: product.id,
+                              onToggle: _toggleWishlist,
+                            ),
                           ),
                           Positioned(
                             left: 0,
@@ -408,18 +481,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   quantity: _qty,
                                 );
                                 if (!context.mounted) return;
-                                await Navigator.of(context).push<void>(
-                                  MaterialPageRoute(
-                                    builder: (_) => Directionality(
-                                      textDirection: english
-                                          ? TextDirection.ltr
-                                          : TextDirection.rtl,
-                                      child: ShopCartScreen(
-                                        locale: widget.locale,
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                _addedToCartSnack();
                               }
                             : null,
                         style: FilledButton.styleFrom(

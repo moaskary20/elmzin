@@ -40,8 +40,20 @@ class AccountStore extends ChangeNotifier {
   bool darkMode = true;
   double walletBalance = 0;
   int loyaltyPoints = 0;
+  bool homeTabPending = false;
 
   bool get isEnglish => locale == 'en';
+
+  void requestHomeTab() {
+    homeTabPending = true;
+    notifyListeners();
+  }
+
+  bool consumeHomeTabRequest() {
+    if (!homeTabPending) return false;
+    homeTabPending = false;
+    return true;
+  }
 
   static String normalizeLocale(String? code) => code == 'en' ? 'en' : 'ar';
 

@@ -4,6 +4,8 @@ import '../data/account_store.dart';
 import '../data/cart_store.dart';
 import '../data/favorites_store.dart';
 import '../data/notifications_store.dart';
+import '../data/shop_cart_store.dart';
+import '../data/shop_wishlist_store.dart';
 import '../theme/app_colors.dart';
 
 class HomeHeader extends StatefulWidget {
@@ -11,9 +13,13 @@ class HomeHeader extends StatefulWidget {
     super.key,
     required this.english,
     this.palette = SalonPalette.gold,
+    this.shopTab = false,
     this.onOpenFavorites,
     this.onOpenNotifications,
     this.onOpenCart,
+    this.onOpenShopCart,
+    this.onOpenShopWishlist,
+    this.onToggleLocale,
   });
 
   /// Height of the bar under the status inset, so other screens can clear it.
@@ -21,9 +27,13 @@ class HomeHeader extends StatefulWidget {
 
   final bool english;
   final SalonPalette palette;
+  final bool shopTab;
   final VoidCallback? onOpenFavorites;
   final VoidCallback? onOpenNotifications;
   final VoidCallback? onOpenCart;
+  final VoidCallback? onOpenShopCart;
+  final VoidCallback? onOpenShopWishlist;
+  final VoidCallback? onToggleLocale;
 
   @override
   State<HomeHeader> createState() => _HomeHeaderState();
@@ -53,6 +63,8 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
     )..repeat(reverse: true);
     FavoritesStore.instance.load();
     CartStore.instance.load();
+    ShopCartStore.instance.load();
+    ShopWishlistStore.instance.load();
   }
 
   @override
@@ -140,44 +152,103 @@ class _HomeHeaderState extends State<HomeHeader> with TickerProviderStateMixin {
                             ],
                           ),
                         ),
-                        ListenableBuilder(
-                          listenable: CartStore.instance,
-                          builder: (context, _) {
-                            final count = CartStore.instance.count;
-                            return _HeaderButton(
-                              key: const Key('header-cart'),
-                              icon: count > 0
-                                  ? Icons.shopping_bag_rounded
-                                  : Icons.shopping_bag_outlined,
-                              color: icon,
-                              selected: count > 0,
-                              count: count,
-                              countText: feminine
-                                  ? widget.palette.panel
-                                  : AppColors.ink,
-                              badgeRing: feminine
-                                  ? widget.palette.panel
-                                  : AppColors.black,
-                              onTap: widget.onOpenCart ?? () {},
-                            );
-                          },
+                        _HeaderButton(
+                          key: const Key('header-language'),
+                          icon: Icons.translate_rounded,
+                          color: icon,
+                          selected: false,
+                          onTap: widget.onToggleLocale ?? () {},
                         ),
                         const SizedBox(width: 6),
-                        ListenableBuilder(
-                          listenable: FavoritesStore.instance,
-                          builder: (context, _) {
-                            final saved = FavoritesStore.instance.count > 0;
-                            return _HeaderButton(
-                              key: const Key('header-heart'),
-                              icon: saved
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                              color: icon,
-                              selected: saved,
-                              onTap: widget.onOpenFavorites ?? () {},
-                            );
-                          },
-                        ),
+                        if (widget.shopTab) ...[
+                          ListenableBuilder(
+                            listenable: ShopWishlistStore.instance,
+                            builder: (context, _) {
+                              final saved =
+                                  ShopWishlistStore.instance.count > 0;
+                              return _HeaderButton(
+                                key: const Key('header-shop-wishlist'),
+                                icon: saved
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                color: icon,
+                                selected: saved,
+                                count: ShopWishlistStore.instance.count,
+                                countText: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.ink,
+                                badgeRing: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.black,
+                                countKey: const Key('header-shop-wishlist-count'),
+                                onTap: widget.onOpenShopWishlist ?? () {},
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          ListenableBuilder(
+                            listenable: ShopCartStore.instance,
+                            builder: (context, _) {
+                              final count = ShopCartStore.instance.count;
+                              return _HeaderButton(
+                                key: const Key('header-shop-cart'),
+                                icon: count > 0
+                                    ? Icons.shopping_cart_rounded
+                                    : Icons.shopping_cart_outlined,
+                                color: icon,
+                                selected: count > 0,
+                                count: count,
+                                countText: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.ink,
+                                badgeRing: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.black,
+                                countKey: const Key('header-shop-cart-count'),
+                                onTap: widget.onOpenShopCart ?? () {},
+                              );
+                            },
+                          ),
+                        ] else ...[
+                          ListenableBuilder(
+                            listenable: CartStore.instance,
+                            builder: (context, _) {
+                              final count = CartStore.instance.count;
+                              return _HeaderButton(
+                                key: const Key('header-cart'),
+                                icon: count > 0
+                                    ? Icons.shopping_bag_rounded
+                                    : Icons.shopping_bag_outlined,
+                                color: icon,
+                                selected: count > 0,
+                                count: count,
+                                countText: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.ink,
+                                badgeRing: feminine
+                                    ? widget.palette.panel
+                                    : AppColors.black,
+                                onTap: widget.onOpenCart ?? () {},
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          ListenableBuilder(
+                            listenable: FavoritesStore.instance,
+                            builder: (context, _) {
+                              final saved = FavoritesStore.instance.count > 0;
+                              return _HeaderButton(
+                                key: const Key('header-heart'),
+                                icon: saved
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                color: icon,
+                                selected: saved,
+                                onTap: widget.onOpenFavorites ?? () {},
+                              );
+                            },
+                          ),
+                        ],
                         const SizedBox(width: 6),
                         ListenableBuilder(
                           listenable: Listenable.merge([

@@ -1109,6 +1109,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           SettingsTone.of(AccountStore.instance.darkMode),
         );
         if (!mounted) return;
+        AccountStore.instance.requestHomeTab();
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        return;
       }
       Navigator.of(context).pop(true);
     } on AuthException catch (error) {
