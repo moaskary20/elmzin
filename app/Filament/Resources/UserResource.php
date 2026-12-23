@@ -85,10 +85,8 @@ class UserResource extends Resource
                         ->maxLength(255),
                     Select::make('role')
                         ->label('نوع الحساب')
-                        ->options(collect(UserRole::cases())->mapWithKeys(
-                            fn (UserRole $role): array => [$role->value => $role->getLabel()],
-                        ))
-                        ->default(UserRole::Customer->value)
+                        ->options(UserRole::class)
+                        ->default(UserRole::Customer)
                         ->required()
                         ->native(false),
                     TextInput::make('city')

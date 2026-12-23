@@ -66,4 +66,19 @@ class SupportTicket extends Model
     {
         return self::STATUSES[$this->status] ?? $this->status;
     }
+
+    public function addStaffReply(string $body, ?int $staffUserId = null): SupportTicketReply
+    {
+        $reply = $this->replies()->create([
+            'user_id' => $staffUserId,
+            'is_staff' => true,
+            'body' => trim($body),
+        ]);
+
+        if ($this->status !== 'closed') {
+            $this->update(['status' => 'in_progress']);
+        }
+
+        return $reply;
+    }
 }

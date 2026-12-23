@@ -9,6 +9,7 @@ use App\Models\SupportTicketReply;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -72,8 +73,7 @@ class SupportTicketResource extends Resource
                         ->label('')
                         ->schema([
                             TextEntry::make('body')
-                                ->label('الرد')
-                                ->formatStateUsing(fn (?string $state, SupportTicketReply $record): string => ($record->is_staff ? 'الإدارة: ' : 'العميل: ').($state ?? ''))
+                                ->label(fn (SupportTicketReply $record): string => $record->is_staff ? 'الإدارة' : 'العميل')
                                 ->columnSpanFull(),
                             TextEntry::make('created_at')
                                 ->label('التاريخ')
@@ -127,6 +127,7 @@ class SupportTicketResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
+                self::makeReplyAction(),
                 Action::make('markProgress')
                     ->label('متابعة')
                     ->icon(Heroicon::OutlinedArrowPath)
@@ -147,6 +148,41 @@ class SupportTicketResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with(['user', 'replies']);
+    }
+
+    /**
+     * @param  (callable(): mixed)|null  $afterReply
+     */
+    public static function makeReplyAction(?callable $afterReply = null): Action
+    {
+        return Action::make('reply')
+            ->label('رد')
+            ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+            ->visible(fn (SupportTicket $record): bool => $record->status !== 'closed')
+            ->schema([
+                Textarea::make('body')
+                    ->label('نص الرد')
+                    ->required()
+                    ->rows(4)
+                    ->maxLength(2000),
+            ])
+            ->modalHeading('رد على الرسالة')
+            ->modalSubmitActionLabel('إرسال الرد')
+            ->action(function (SupportTicket $record, array $data) use ($afterReply): void {
+                $record->addStaffReply(
+                    $data['body'],
+                    Filament::auth()->id(),
+                );
+
+                if ($afterReply !== null) {
+                    $afterReply();
+                }
+
+                Notification::make()
+                    ->title('تم إرسال الرد')
+                    ->success()
+                    ->send();
+            });
     }
 
     public static function getPages(): array
