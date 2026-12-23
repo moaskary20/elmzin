@@ -4,16 +4,18 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource;
+use App\Filament\Resources\Users\Concerns\AssignsUserRole;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
 class EditUser extends EditRecord
 {
+    use AssignsUserRole;
+
     protected static string $resource = UserResource::class;
 
     protected function getHeaderActions(): array
@@ -22,18 +24,18 @@ class EditUser extends EditRecord
             ActionGroup::make([
                 Action::make('quickAdmin')
                     ->label('مدير')
-                    ->action(fn () => $this->assignRole(UserRole::Admin)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Admin->value)),
                 Action::make('quickCustomer')
                     ->label('عميل')
-                    ->action(fn () => $this->assignRole(UserRole::Customer)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Customer->value)),
                 Action::make('quickSalon')
                     ->label('صالون')
-                    ->action(fn () => $this->assignRole(UserRole::Salon)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Salon->value)),
                 Action::make('quickSeller')
                     ->label('بائع')
-                    ->action(fn () => $this->assignRole(UserRole::Seller)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Seller->value)),
             ])
-                ->label('نوع الحساب (اضغط هنا)')
+                ->label('نوع الحساب (أعلى الصفحة)')
                 ->icon(Heroicon::OutlinedUserCircle)
                 ->color('warning')
                 ->button(),
@@ -51,23 +53,16 @@ class EditUser extends EditRecord
                 ->modalHeading('تغيير نوع الحساب')
                 ->modalSubmitActionLabel('تحديث النوع')
                 ->action(function (array $data): void {
-                    $this->assignRole(UserRole::from($data['role']));
+                    $this->assignRoleFromUi($data['role']);
                 }),
             DeleteAction::make(),
         ];
     }
 
-    protected function assignRole(UserRole $role): void
+    protected function persistRoleOnRecord(UserRole $role): void
     {
         $this->getRecord()->update(['role' => $role->value]);
-        $this->data['role'] = $role->value;
         $this->fillForm();
-
-        Notification::make()
-            ->title('تم تحديث نوع الحساب')
-            ->body($role->getLabel())
-            ->success()
-            ->send();
     }
 
     /**

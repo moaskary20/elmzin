@@ -360,6 +360,49 @@ input[type='radio'] {
     border-color: var(--mz-gold) !important;
 }
 
+.mz-role-picker {
+    padding: 0.25rem 0 0.5rem;
+}
+
+.mz-role-picker-current {
+    margin: 0 0 0.85rem;
+    color: var(--mz-gold-soft) !important;
+    font-size: 0.95rem;
+}
+
+.mz-role-picker-current strong {
+    color: var(--mz-gold) !important;
+    font-size: 1.05rem;
+}
+
+.mz-role-picker-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.mz-role-btn {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--mz-line);
+    border-radius: 999px;
+    background: #070707;
+    color: var(--mz-gold) !important;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto !important;
+}
+
+.mz-role-btn:hover {
+    border-color: var(--mz-gold);
+    background: rgba(217, 178, 91, 0.12);
+}
+
+.mz-role-btn.is-active {
+    background: var(--mz-gold);
+    color: #14120c !important;
+    border-color: var(--mz-gold);
+}
+
 .fi-wi-stats-overview-stat,
 .fi-ta-ctn {
     animation: mz-rise 0.6s var(--mz-ease) both;

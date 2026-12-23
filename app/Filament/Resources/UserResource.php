@@ -16,11 +16,12 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ViewField;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -75,21 +76,24 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('بيانات المستخدم')
-                ->description('لحساب مدير: اختر «مدير» من قائمة نوع الحساب، فعّل «الحساب نشط»، ثم أنشئ.')
+            Section::make('نوع الحساب')
+                ->description('اضغط زر «مدير» أو «عميل» أو «صالون» أو «بائع» ثم احفظ أسفل الصفحة.')
                 ->schema([
-                    Placeholder::make('role_current')
-                        ->label('النوع المحدد حالياً')
-                        ->content(fn (Get $get, ?User $record): string => UserResource::roleLabelFor(
-                            $get('role') ?? $record?->role?->value ?? UserRole::Customer->value
-                        ))
+                    Hidden::make('role')
+                        ->default(UserRole::Customer->value)
+                        ->required(),
+                    ViewField::make('role_picker')
+                        ->view('filament.forms.user-role-picker')
+                        ->viewData([
+                            'roles' => static::roleOptions(),
+                        ])
+                        ->dehydrated(false)
                         ->columnSpanFull(),
-                    Radio::make('role')
-                        ->label('نوع الحساب')
-                        ->options(static::roleOptions())
-                        ->required()
-                        ->columnSpanFull()
-                        ->helperText('الطريقة الأسهل: من أعلى الصفحة اضغط «نوع الحساب (اضغط هنا)» ثم مدير / عميل / صالون / بائع.'),
+                ])
+                ->columns(1)
+                ->columnSpanFull(),
+            Section::make('بيانات المستخدم')
+                ->schema([
                     FileUpload::make('avatar')
                         ->label('الصورة')
                         ->image()

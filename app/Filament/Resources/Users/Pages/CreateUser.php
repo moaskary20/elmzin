@@ -4,15 +4,17 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource;
+use App\Filament\Resources\Users\Concerns\AssignsUserRole;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Icons\Heroicon;
 
 class CreateUser extends CreateRecord
 {
+    use AssignsUserRole;
+
     protected static string $resource = UserResource::class;
 
     public function mount(): void
@@ -30,18 +32,18 @@ class CreateUser extends CreateRecord
             ActionGroup::make([
                 Action::make('quickAdmin')
                     ->label('مدير')
-                    ->action(fn () => $this->assignRole(UserRole::Admin)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Admin->value)),
                 Action::make('quickCustomer')
                     ->label('عميل')
-                    ->action(fn () => $this->assignRole(UserRole::Customer)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Customer->value)),
                 Action::make('quickSalon')
                     ->label('صالون')
-                    ->action(fn () => $this->assignRole(UserRole::Salon)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Salon->value)),
                 Action::make('quickSeller')
                     ->label('بائع')
-                    ->action(fn () => $this->assignRole(UserRole::Seller)),
+                    ->action(fn () => $this->assignRoleFromUi(UserRole::Seller->value)),
             ])
-                ->label('نوع الحساب (اضغط هنا)')
+                ->label('نوع الحساب (أعلى الصفحة)')
                 ->icon(Heroicon::OutlinedUserCircle)
                 ->color('warning')
                 ->button(),
@@ -59,20 +61,9 @@ class CreateUser extends CreateRecord
                 ->modalHeading('تحديد نوع الحساب')
                 ->modalSubmitActionLabel('تطبيق')
                 ->action(function (array $data): void {
-                    $this->assignRole(UserRole::from($data['role']));
+                    $this->assignRoleFromUi($data['role']);
                 }),
         ];
-    }
-
-    protected function assignRole(UserRole $role): void
-    {
-        $this->data['role'] = $role->value;
-
-        Notification::make()
-            ->title('نوع الحساب')
-            ->body('تم اختيار: '.$role->getLabel())
-            ->success()
-            ->send();
     }
 
     /**
